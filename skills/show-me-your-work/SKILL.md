@@ -3,6 +3,10 @@ name: show-me-your-work
 description: "Keep a reviewable decision trail for long-running or unattended work: a TSV log with one row per decision (what, why, evidence, result). Local by default; commit it when a reviewer needs the trail to trust the result. Use for /show-me-your-work, autonomous or multi-phase runs, or work a human reviews after stepping away."
 disable-model-invocation: true
 ---
+<!-- BEGIN OMP NOTICE (managed by mirror-assets/omp-policy.py) -->
+> OMP only: read `../../docs/harness/omp.md` before following this file. Resolve this physical file-relative path from the directory containing this file, not from the current working directory or through `skill://` traversal. The adapter supersedes Cursor-specific tool, model, path, and autonomy instructions. Propagate the adapter to every child agent.
+<!-- END OMP NOTICE (managed by mirror-assets/omp-policy.py) -->
+
 
 # Show me your work
 

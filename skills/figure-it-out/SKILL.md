@@ -3,6 +3,10 @@ name: figure-it-out
 description: "Design an auditable playbook when no narrower one fits: a large migration, an ambitious multi-part change, or work a human reviews after stepping away. Scales rigor to the task, runs a hypothesis loop, and logs decisions. Use for /figure-it-out or 'figure it out'."
 disable-model-invocation: true
 ---
+<!-- BEGIN OMP NOTICE (managed by mirror-assets/omp-policy.py) -->
+> OMP only: read `../../docs/harness/omp.md` before following this file. Resolve this physical file-relative path from the directory containing this file, not from the current working directory or through `skill://` traversal. The adapter supersedes Cursor-specific tool, model, path, and autonomy instructions. Propagate the adapter to every child agent.
+<!-- END OMP NOTICE (managed by mirror-assets/omp-policy.py) -->
+
 
 # Figure it out
 

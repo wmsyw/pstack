@@ -3,6 +3,10 @@ name: create-verification-skill
 description: "Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /create-verification-skill, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
 disable-model-invocation: true
 ---
+<!-- BEGIN OMP NOTICE (managed by mirror-assets/omp-policy.py) -->
+> OMP only: read `../../docs/harness/omp.md` before following this file. Resolve this physical file-relative path from the directory containing this file, not from the current working directory or through `skill://` traversal. The adapter supersedes Cursor-specific tool, model, path, and autonomy instructions. Propagate the adapter to every child agent.
+<!-- END OMP NOTICE (managed by mirror-assets/omp-policy.py) -->
+
 
 # Create a verification skill
 

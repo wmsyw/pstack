@@ -3,6 +3,10 @@ name: principle-type-system-discipline
 description: "Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas."
 disable-model-invocation: true
 ---
+<!-- BEGIN OMP NOTICE (managed by mirror-assets/omp-policy.py) -->
+> OMP only: read `../../docs/harness/omp.md` before following this file. Resolve this physical file-relative path from the directory containing this file, not from the current working directory or through `skill://` traversal. The adapter supersedes Cursor-specific tool, model, path, and autonomy instructions. Propagate the adapter to every child agent.
+<!-- END OMP NOTICE (managed by mirror-assets/omp-policy.py) -->
+
 
 # Type System Discipline
 

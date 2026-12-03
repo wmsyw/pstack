@@ -3,6 +3,10 @@ name: principle-experience-first
 description: "Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones."
 disable-model-invocation: true
 ---
+<!-- BEGIN OMP NOTICE (managed by mirror-assets/omp-policy.py) -->
+> OMP only: read `../../docs/harness/omp.md` before following this file. Resolve this physical file-relative path from the directory containing this file, not from the current working directory or through `skill://` traversal. The adapter supersedes Cursor-specific tool, model, path, and autonomy instructions. Propagate the adapter to every child agent.
+<!-- END OMP NOTICE (managed by mirror-assets/omp-policy.py) -->
+
 
 # Experience First
 

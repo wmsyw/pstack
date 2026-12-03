@@ -1,17 +1,17 @@
-<!-- mirror:start — this top section is specific to the mirror. Everything after mirror:end is the upstream README from cursor/plugins/pstack, unchanged. To sync with upstream, follow MIRROR.md. -->
-<h1 align="center">pstack — standalone mirror</h1>
+<!-- mirror:start — this top section is specific to the OMP fork and standalone mirror. Everything after mirror:end is the upstream README from cursor/plugins/pstack, unchanged. To sync with upstream, follow MIRROR.md. -->
+<h1 align="center">pstack — OMP fork of the standalone mirror</h1>
 
 <p align="center">
   <a href="https://github.com/cursor/plugins/tree/main/pstack">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="mirror-assets/header-dark.svg">
-      <img src="mirror-assets/header-light.svg" width="100%" alt="cursor/plugins/pstack is kept in sync with this mirror, backnotprop/pstack. npx skills add backnotprop/pstack installs it into Claude Code, Codex, Pi, Cursor, OpenCode, and other agents.">
+      <img src="mirror-assets/header-light.svg" width="100%" alt="pstack: wmsyw/pstack adapts the standalone backnotprop/pstack mirror for OMP. OMP installation uses a full checkout.">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <b>Mirror</b> of cursor/plugins/pstack by Poteto — kept in sync for standalone use. Sponsored by Plannotator.
+  <b>OMP fork</b> of <a href="https://github.com/backnotprop/pstack">backnotprop/pstack</a>, the standalone mirror of cursor/plugins/pstack by Poteto. Sponsored by Plannotator.
 </p>
 
 <p align="center">
@@ -29,7 +29,45 @@
   Poteto's Bro Skill was created by me, <a href="https://github.com/backnotprop/bro">backnotprop/bro</a>
 </p>
 
-## Install
+## Install in OMP
+
+Use a **full checkout of this fork**, not a skills-only installer:
+
+```bash
+git clone https://github.com/wmsyw/pstack.git
+cd pstack
+pwd
+omp config path
+```
+
+Use the checkout's absolute path from `pwd`. `omp config path` reports the active agent **directory**, not a config filename. In that directory's existing `config.yml` (or `config.yaml` when used), merge these settings under `skills`:
+
+```yaml
+skills:
+  enableSkillCommands: true
+  customDirectories:
+    - /absolute/path/to/pstack/skills
+```
+
+This is a settings fragment, not a replacement config. Keep all existing settings and every existing `skills.customDirectories` entry; add the new path to that array. Config overlays replace arrays rather than concatenating them. The usual config locations are `~/.omp/agent/config.yml` (global) and `.omp/config.yml` (project); profiles can change the active path.
+
+Start a new OMP session, then try:
+
+```text
+/skill:how how does this subsystem work?
+/skill:poteto-mode add a --json flag; preserve text output byte-for-byte.
+/skill:poteto-help which skill fits this task?
+```
+
+The [OMP adapter](./docs/harness/omp.md) is the authoritative OMP behavior mapping and is loaded before each skill's instructions. The 58 skills marked manual-only remain opt-in: they do not automatically activate from a matching description. `/skill:setup-pstack` is available when you want setup; it is not required for a first task.
+
+Keep the complete checkout: skills share the adapter, other skills, playbooks, agent prompts, references, scripts, and supporting assets. A skills-only install can lose the shared adapter even if it copies every `SKILL.md`. No OMP extension/plugin package or global installation is needed. Cloning does not automatically edit OMP settings or register agents.
+
+`skills.customDirectories` discovers skills, not `agents/*.md`. The adapter supplies the bundled generic `task` fallback, so you do **not** need to register `poteto-agent` or `comment-sicko`. Optional `/skill:setup-pstack` routing can use available OMP-native agents and confirmed models; do not copy Cursor model slugs into OMP. For exact role routing, configure role-backed task agents or `task.agentModelOverrides` with `modelRoles` and dispatch by agent name; this works with `task.perCallModel` off and needs no per-call `model`. The generic `task` fallback follows its effective task-agent routing (an override or agent model before parent/configured fallback), so it is not guaranteed to inherit the parent model. Multiple delegates do not imply multiple distinct models.
+
+The official Cursor/Claude marketplace commands in the original README below install the official tree (Claude Code's generated harness tree), **not this OMP fork**. They do not install or enable the OMP adapter.
+
+## Install in other harnesses
 
 pstack is a folder of plain [Agent Skills](https://agentskills.io) (`skills/<name>/SKILL.md`). You don't need [Cursor](https://github.com/cursor/plugins/tree/main/pstack). The [`skills` CLI](https://skills.sh) installs them into Claude Code, Codex, Pi, Cursor, OpenCode, and other agents:
 
@@ -37,11 +75,11 @@ pstack is a folder of plain [Agent Skills](https://agentskills.io) (`skills/<nam
 npx skills add backnotprop/pstack
 ```
 
-The CLI shows every skill in a list you can search. Select the skills you want, then select your agents.
+The CLI shows every skill in a list you can search. Select the skills you want, then select your agents. For OMP, use the full-checkout instructions above instead.
 
 ## Skills
 
-Cursor's original README is [further down this page](#pstack).
+Cursor's original README is [further down this page](#pstack); its Cursor command names, model defaults, and agent registration instructions are not OMP instructions. In OMP, use `/skill:<name>` and the [OMP adapter](./docs/harness/omp.md).
 
 These skills don't call other pstack skills, so each one works alone:
 
@@ -66,7 +104,9 @@ Skills that spawn subagents point to the Subagents section of `poteto-mode` to p
 
 ## What this mirror changes
 
-Many skills were Cursor-specific. They've been rewritten to work in any harness.
+This fork adds the [OMP adapter](./docs/harness/omp.md) and generated, OMP-only entry notices while preserving other harness behavior. [MIRROR.md](./MIRROR.md) explains how to merge updates without erasing the fork changes.
+
+The standalone mirror's existing changes follow. Many skills were Cursor-specific. They've been rewritten to work in any harness.
 
 Codex ignores the `disable-model-invocation: true` mark that keeps most pstack skills from running unless you call them. So each marked skill also gets an `agents/openai.yaml` that tells Codex the same thing. The skill stays out of Codex's startup prompt, and `$skill` still runs it. ([#26](https://github.com/backnotprop/pstack/issues/26))
 

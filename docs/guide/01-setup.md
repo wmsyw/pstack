@@ -1,8 +1,46 @@
 # Set up pstack
 
-In this page you install the plugin, pick which models pstack uses, and run your first task. Setup is one command plus a short conversation.
+In this page you install pstack, optionally pick which models it uses, and run your first task. OMP uses this fork's full checkout; Cursor and Claude Code use their official plugins.
 
-## Install the plugin
+## Install this fork in OMP
+
+Clone the whole repository so shared instructions and assets stay available:
+
+```bash
+git clone https://github.com/wmsyw/pstack.git
+cd pstack
+pwd
+omp config path
+```
+
+`omp config path` reports the active agent **directory**, not a config filename. In that directory's existing `config.yml` (or `config.yaml` when used), enable skill commands and add the checkout's absolute `skills` path:
+
+```yaml
+skills:
+  enableSkillCommands: true
+  customDirectories:
+    - /absolute/path/to/pstack/skills
+```
+
+Merge this fragment; do not replace your config or its existing `skills` settings. Preserve every existing `customDirectories` entry when adding the path: config overlays replace arrays, not append to them. The usual global config is `~/.omp/agent/config.yml` and the project config is `.omp/config.yml`; use the reported path because profiles can change it.
+
+Start a new OMP session. Use `/skill:<name>` rather than the Cursor commands used later in this guide:
+
+```text
+/skill:how how does this command handle cancellation?
+/skill:poteto-mode add a --json flag. text output stays byte-identical.
+/skill:poteto-help which skill should I start with?
+```
+
+The [OMP adapter](../harness/omp.md) is loaded before the skill body and defines OMP tools, delegation, model routing, and precedence. The 58 manual-only skills stay opt-in instead of activating from matching descriptions. `/skill:setup-pstack` remains available, but setup is optional: you can start a task immediately.
+
+Keep the full checkout, including the adapter, skills, playbooks, agent prompts, references, scripts, and supporting assets. Skills-only installers can omit the shared adapter and dependencies. No OMP extension/plugin package is needed, and cloning does not automatically install anything globally, edit OMP settings, or register agents.
+
+`customDirectories` loads skills, not the bundled agent definitions. You do not need to register `poteto-agent` or `comment-sicko`: the adapter provides a generic `task` fallback. Exact pstack role routing works with `task.perCallModel` off: configure role-backed task agents or `task.agentModelOverrides` through `modelRoles`, then dispatch by agent name; do not pass a per-call `model`. Without a role-specific route, the generic `task` fallback follows the effective task-agent routing (override or agent model before parent/configured fallback), not necessarily the parent model. Cursor slugs and the model defaults below are not OMP model identifiers. A multi-agent panel does not imply distinct models.
+
+The following plugin installation and model examples describe Cursor and Claude Code. In OMP, follow the adapter for setup, verification-skill locations, and session behavior.
+
+## Install the official plugin (Cursor or Claude Code)
 
 In a Cursor chat, run:
 
@@ -12,7 +50,7 @@ In a Cursor chat, run:
 
 Cursor confirms the plugin is installed.
 
-In Claude Code, run `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.
+In Claude Code, run `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. This installs the official generated Claude Code tree, not `wmsyw/pstack` or its OMP adapter. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.
 
 ## Pick your models
 
@@ -28,7 +66,7 @@ The defaults are the same as the `large` budget. Code, prose, and judgment run o
 
 You only override what you care about. A role with no line in the rule keeps the skill's default. To restore a default, delete that role's line. A rerun of `/setup-pstack` keeps any role whose model differs from the default. When a default changes, a rule written before the change still pins the old default until you run `/setup-pstack` again. That run replaces the old defaults it recognizes, tells you which, and keeps your other choices. To drop a pin it does not recognize, delete that role's line or the file first.
 
-You might be wondering what happens if you use Auto. Set a role to `inherit-parent` or `auto` and pstack omits the subagent `model` field, so the subagent inherits your parent chat model. Both values mean the same thing, and neither is a model slug. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every `/swarm` worker unless a race names a model for each arm.
+To make a role intentionally use the parent model, choose `inherit-parent` or `auto` and ensure the selected generic task agent has no overriding route; omitting the task item's `model` alone does not bypass configured agent routing. Both values mean the same thing, and neither is a model slug. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every `/swarm` worker unless a race names a model for each arm.
 
 ## Accept the verification offers, or don't
 
