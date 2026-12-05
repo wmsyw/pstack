@@ -1,0 +1,24 @@
+{
+  "name": "pstack",
+  "version": "0.15.51",
+  "description": "Rigorous agent workflows and skills for Oh My Pi and other coding harnesses.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/backnotprop/pstack.git"
+  },
+  "files": [
+    "skills/",
+    "agents/",
+    "docs/",
+    "assets/",
+    "mirror-assets/",
+    "plugin.json",
+    ".cursor-plugin/",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check:omp": "node mirror-assets/omp-check.mjs"
+  },
+  "omp": {}
+}

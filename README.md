@@ -39,6 +39,29 @@ npx skills add backnotprop/pstack
 
 The CLI shows every skill in a list you can search. Select the skills you want, then select your agents.
 
+### Oh My Pi (OMP)
+
+From a local clone, link the repository's native package:
+
+```bash
+git clone https://github.com/backnotprop/pstack.git
+omp plugin link /absolute/path/to/pstack
+```
+
+Replace the path with your clone's absolute path. No `sudo` or config-file copy is needed: OMP registers the package in its plugin state without overwriting your user configuration. Keep the clone in place while it is linked. To install a managed Git copy instead:
+
+```bash
+omp plugin install github:backnotprop/pstack
+```
+
+In OMP, start with `/skill:setup-pstack`, then `/skill:poteto-mode <your task>`. Read skills programmatically with `skill://<name>`, for example `skill://poteto-mode`. These are native skill names, not Cursor's `/poteto-mode` or Claude Code's `/pstack:poteto-mode` prefixes. Native project skills live at `.omp/skills/<name>/SKILL.md`; user skills live under the active user agent directory's `skills/` (default `~/.omp/agent/skills`).
+
+Setup records plain role labels in `<active-agent-dir>/pstack-models.md` and generates native definitions under `<active-agent-dir>/agents/`: `pstack-code` for feature/refactoring, `pstack-bug-fix`, `pstack-perf`, `pstack-hillclimb`, `pstack-judgment` for judgment/prose, and `pstack-swarm` for swarm workers. Panel lists generate `pstack-arena-1..N`, `pstack-cross-judge-1..N`, and `pstack-interrogate-1..N`. The active agent directory is normally `~/.omp/agent`, but profiles and `PI_CODING_AGENT_DIR` can relocate it. Setup uses exact available `provider/id[:level]` selectors from `omp models ls --json`, not Cursor model slugs, and does not overwrite `config.yml`. `auto` and `inherit-parent` generate agents with no `model` field, preserving OMP's configured routing.
+
+Setup is optional. Without it, pstack omits `agent` for general workers and inherits OMP's configured routing; there is no promised Cursor default model or vendor-diverse panel. A run reports the actual routing and any missing vendor diversity rather than pretending independent vendors were used.
+
+The [OMP adapter and installation reference](docs/harness/omp.md) covers the native mappings and unsupported Cursor-only features. The canonical runtime adapter is bundled at [`skills/poteto-mode/references/omp.md`](skills/poteto-mode/references/omp.md), readable as `skill://poteto-mode/references/omp.md`; read it before generic pstack instructions in OMP. Install the full native package so every routed skill and playbook can reach it. Cursor Custom Modes and `/loop` are not OMP invocation mechanisms.
+
 ## Skills
 
 Cursor's original README is [further down this page](#pstack).
@@ -63,13 +86,15 @@ Some skills call other skills. Install these together:
 | `poteto-mode` | all `principle-*` skills and most of the other skills |
 | `poteto-help` | the skills you want help with |
 
-Skills that spawn subagents point to the Subagents section of `poteto-mode` to pick each subagent's effort. Without `poteto-mode`, they use the default effort.
+Skills that spawn subagents point to the Subagents section of `poteto-mode` to pick each subagent's effort. Without `poteto-mode`, they use the default effort in their harness. OMP uses the adapter and configured routing described above instead of Cursor's model defaults.
 
 ## What this mirror changes
 
 Many skills were Cursor-specific. They've been rewritten to work in any harness.
 
 Codex ignores the `disable-model-invocation: true` mark that keeps most pstack skills from running unless you call them. So each marked skill also gets an `agents/openai.yaml` that tells Codex the same thing. The skill stays out of Codex's startup prompt, and `$skill` still runs it. ([#26](https://github.com/backnotprop/pstack/issues/26))
+
+OMP's native root package exposes the existing skills through `omp plugin link` and Git installation. Its bundled adapter maps skill invocation, role-agent routing, history, project skill paths, and approval boundaries without replacing support for the other harnesses. OMP already honors `disable-model-invocation: true`; marked skills remain accessible through `/skill:<name>` and `skill://<name>`.
 
 The mirror also carries two community fixes that aren't upstream yet:
 

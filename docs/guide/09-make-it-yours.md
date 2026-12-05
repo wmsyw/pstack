@@ -4,13 +4,17 @@ poteto-mode is one person's style. The playbooks, routing, and model roles under
 
 Start smaller than you think. You don't need many skills on day one, or even this whole plugin. Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice.
 
+**OMP.** Type `/skill:<name>` for pstack commands below and read skills through `skill://<name>`. See [pstack in OMP](../harness/omp.md) for the native mappings. A personal mode is an OMP skill, not Cursor Custom Mode or a call to Cursor's built-in `create-skill`. Keep the session's approvals for skill edits and external actions.
+
 ## Generate your own mode with `/automate-me`
 
 ```text
 /automate-me
 ```
 
-You don't describe your style, because [`/automate-me`](../../skills/automate-me/SKILL.md) reads it out of your history. It mines your recent transcripts in the active workspace for repeated preferences, in how you like replies, delegation, verification, code, prose, and process, then asks you which patterns are really you. It drafts `.cursor/skills/<your-name>-mode/SKILL.md` through Cursor's built-in `create-skill` flow, runs the draft through [`/unslop`](../../skills/unslop/SKILL.md), and opens a PR from a worktree so you review it like any other change.
+You don't describe your style, because [`/automate-me`](../../skills/automate-me/SKILL.md) reads it out of your history. It mines your recent transcripts in the active workspace for repeated preferences, in how you like replies, delegation, verification, code, prose, and process, then asks you which patterns are really you. In Cursor, it drafts `.cursor/skills/<your-name>-mode/SKILL.md` through the built-in `create-skill` flow, runs the draft through [`/unslop`](../../skills/unslop/SKILL.md), and opens a PR from a worktree so you review it like any other change.
+
+In OMP, `/skill:automate-me` reads `help://eval/archive`, lists `archive.sessions({project: "."})` in Eval, and reads the selected current-workspace sessions with `archive.transcript`. It never infers `agent-transcripts` paths, scans private OMP session directories, or parses raw JSONL. After you approve the proposed preferences, it drafts `.omp/skills/<your-name>-mode/SKILL.md` directly, with one skill folder under `.omp/skills/`, and loads `skill://unslop` for review. A request to draft the mode is not permission to publish a PR.
 
 Run it again whenever your habits drift:
 
@@ -29,6 +33,8 @@ Right after a task that taught you something, run:
 ```
 
 [`/reflect`](../../skills/reflect/SKILL.md) reads the transcript, keeps only lessons that would change a future agent's work, and sorts the proposals into `Accepted`, `Rejected`, and `Backlog`. It waits for your approval before any skill changes. Approve a proposal only if it would change a future decision. One weird session is an anecdote, not a rule.
+
+In OMP, use `/skill:reflect`; its standalone workflow reads the active conversation through the current-workspace archive API, not private session files. An installed package/cache copy stays immutable. Before any copy or edit, approve both the proposal and its destination, normally `.omp/skills/<name>/SKILL.md`. A user-wide destination must be the resolved active-agent skills directory, normally `~/.omp/agent/skills/<name>/SKILL.md`, with profile and environment overrides respected. The copy includes the skill's assets; approval never means editing the cache in place.
 
 ## Fix the environment with `/correct`
 
@@ -57,6 +63,8 @@ Run it with no argument and it finds the classes from history on its own. `/refl
 
 [`/no-prose`](../../skills/no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/poteto-mode/playbooks/eval.md) and deletes any text that misses the pre-registered prune bar.
 
+In OMP, the corresponding project skill scope is `.omp/skills/**`, alongside `AGENTS.md` and the architecture docs in scope. Do not create Cursor rules or skill directories to satisfy that audit.
+
 `/correct` and `/no-prose` split the work. `/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
 ## Author a focused skill
@@ -67,7 +75,9 @@ When you already know the workflow you want to capture:
 /poteto-mode write a skill for verifying database migrations in this repo
 ```
 
-Writing a skill matches the [Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md), which routes through Cursor's built-in `create-skill`, validates the frontmatter and links, and ships the result through the Opening a PR playbook. Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the playbook hold that bar rather than writing a `SKILL.md` freehand.
+Writing a skill matches the [Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md). In Cursor, it routes through the built-in `create-skill`, validates the frontmatter and links, and ships the result through the Opening a PR playbook. Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the playbook hold that bar rather than writing a `SKILL.md` freehand.
+
+In OMP, `/skill:poteto-mode` reads `skill://poteto-mode/playbooks/authoring-a-skill.md` under the OMP adapter and writes the approved project skill to `.omp/skills/<name>/SKILL.md`; there is no Cursor `create-skill` step. Follow the session's approval boundaries before editing installed skills or publishing. For a verification skill, prove its flow with the live Eval `browser` / `computer` tools or a real CLI/PTY run, not a Cursor-only script relabeled as OMP evidence.
 
 Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) and [`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) and [`/maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
 

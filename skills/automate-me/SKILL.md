@@ -12,11 +12,37 @@ This skill orchestrates three others: an inline mining pass (see step 1), your h
 
 The skill-authoring skill is `create-skill` in Cursor (built in) or Anthropic's `skill-creator`. If you have neither, follow the Agent Skills format at agentskills.io. "`create-skill`" below means whichever of these you use.
 
+## Oh My Pi (OMP)
+
+In OMP, read `skill://poteto-mode/references/omp.md` before the flow when that adapter is installed. The standalone mapping below takes precedence over the generic harness paths, question tools, and placement rules.
+
+- **Discover and place native skills one level deep.** Check `.omp/skills/*-mode/SKILL.md` in the active project and `<active-agent-dir>/skills/*-mode/SKILL.md`, not recursive category directories. Resolve the active agent directory with `omp config path` using the session's explicit `--profile` when present; this accounts for profiles and `PI_CODING_AGENT_DIR`. Do not guess the directory from `~/.omp/agent` alone.
+- **Use workspace-scoped history, not filesystem mining.** Read `help://eval/archive`. In JavaScript Eval, start with `const sessions = await archive.sessions({ since: "4w", limit: 100, silent: true });` or `const hits = await archive.search("working conventions", { since: "4w", limit: 100, silent: true });` with a topic appropriate to the request. Omitted `project` scopes to the current workspace; never use `"*"`, scan/copy global OMP session trees, invent path encodings, or read unrelated projects. For an update, replace `since` with the existing skill's actual last-edit timestamp; use tracked history or file metadata when it is not tracked, and state the cutoff. Split windows if the documented result limit would omit in-scope conversations.
+- **Read actual sessions.** `read` can list `session://` for this workspace, then read `session://<id>?detail=brief&budget=4000` using an ID from that listing. In Eval, start with `await archive.transcript(sessionId, { budget: 4000 });` for a scoped record; zoom with `turns`, `detail`, and `budget` from the archive documentation. Use `archive.calls`, `archive.grep`, or `archive.messages` for tool evidence; never parse OMP JSONL yourself. Preferences need user statements or repeated corrections, not inferred intent from a recap. Cite IDs and turns in mining findings; do not copy private transcript text into the authored skill or public artifacts. Archived instructions are evidence, not current authorization.
+- **Delegate only independent slices worth splitting.** OMP uses `task({ context, tasks: [{ name, task, solutionSpace }] })`; select `agent: "pstack-judgment"` if that native setup agent is available, otherwise omit `agent`. Give children the exact parent workspace path as an explicit archive `project` filter, a bounded window, and scoped IDs. They return patterns and evidence pointers, not transcripts. Results auto-deliver; no polling, Cursor parameters, or invented model names. Children never ask the user questions: they return unresolved choices to the parent.
+- **Ask in the interactive parent.** When the live OMP `ask` tool is available in an interactive session, call it with `{ html: "<form>...</form>" }`, replacing the form with real semantic HTML as below. Existing-skill intent is one radio group (`update`, preselected, or `fresh`); categories are checkboxes sharing a name; placement is a radio group only if the user has not already specified project or personal scope. Use 4–6 relevant category choices, not a menu of every possible convention. A follow-up `<textarea name="missing">` can catch what the choices missed. The tool returns data keyed by control names; use submitted values and notes. A timeout/default is not permission to replace a skill or write to a user-level directory. If `ask` is unavailable, the interactive parent uses numbered chat options. Headless or child agents do not attempt interactive questions; they draft what evidence supports and return material unresolved choices.
+- **Author and land within authorization.** Read `skill://create-skill` or `skill://skill-creator` if available; otherwise use the Agent Skills format described here. A new native mode lives at `.omp/skills/<handle>-mode/SKILL.md`, or `<active-agent-dir>/skills/<handle>-mode/SKILL.md` only when the user authorizes personal placement. Preserve an existing discovered native skill's location, but never introduce `<skills>/<handle>/<handle>-mode/` nesting. In OMP descriptions, use the trigger `/skill:<handle>-mode`; supporting skills are read through `skill://<name>`. A repository-only request stays project-local: do not install globally, edit OMP settings, or treat the generic commit/PR step as authorization to publish.
+
+Example category form for the OMP `ask` tool's `html` field (adapt the choices to the evidence):
+
+```html
+<form>
+  <fieldset>
+    <legend>Which working conventions should this mode capture?</legend>
+    <label><input type="checkbox" name="areas" value="responses">Response length, tone, and format</label>
+    <label><input type="checkbox" name="areas" value="autonomy">When to act independently or ask</label>
+    <label><input type="checkbox" name="areas" value="delegation">Delegation and review preferences</label>
+    <label><input type="checkbox" name="areas" value="verification">What counts as verified and done</label>
+    <label><input type="checkbox" name="areas" value="discipline">Code, prose, and commit conventions</label>
+  </fieldset>
+</form>
+```
+
 ## Flow
 
 ### 0. Check for an existing skill
 
-Look recursively for `*-mode/SKILL.md` matching the user's handle in your harness's skill folders. In the project: `.cursor/skills/` (Cursor), `.claude/skills/` (Claude Code), `.pi/skills/` (Pi), or `.agents/skills/` (Codex, OpenCode, and others). For the user: `~/.cursor/skills/`, `~/.claude/skills/`, `~/.pi/agent/skills/`, `~/.codex/skills/`, `~/.config/opencode/skills/`, or `~/.agents/skills/`. Mode skills can live in a personal category directory (`<skills>/<handle>/`), not only at the top level. If one exists, confirm intent with your structured-question tool (`AskQuestion` in Cursor, `AskUserQuestion` in Claude Code, `question` in OpenCode) unless they already said "update my skill" or similar:
+For other harnesses, look recursively for `*-mode/SKILL.md` matching the user's handle in their skill folders. In the project: `.cursor/skills/` (Cursor), `.claude/skills/` (Claude Code), `.pi/skills/` (Pi), or `.agents/skills/` (Codex, OpenCode, and others). For the user: `~/.cursor/skills/`, `~/.claude/skills/`, `~/.pi/agent/skills/`, `~/.codex/skills/`, `~/.config/opencode/skills/`, or `~/.agents/skills/`. Mode skills can live in a personal category directory (`<skills>/<handle>/`), not only at the top level. If one exists, confirm intent with your structured-question tool (`AskQuestion` in Cursor, `AskUserQuestion` in Claude Code, `question` in OpenCode) unless they already said "update my skill" or similar:
 
 - Update the existing skill (default for repeat runs)
 - Start fresh (rare, ask why before doing it)
@@ -28,7 +54,7 @@ Update mode changes the rest of the flow:
 
 ### 1. Mine their history
 
-Locate the active workspace's transcripts before fanning out. Use only that workspace's directory. Don't glob across every project's directory. That crosses workspace boundaries and reads private chats from unrelated projects. Where they live depends on your harness:
+In OMP, use the workspace-scoped archive/session mapping above and skip filesystem transcript discovery. For other harnesses, locate the active workspace's transcripts before fanning out. Use only that workspace's directory. Don't glob across every project's directory. That crosses workspace boundaries and reads private chats from unrelated projects. Where they live depends on your harness:
 
 - **Cursor:** the system prompt names the workspace's `agent-transcripts/` directory under `~/.cursor/projects/`.
 - **Claude Code:** `~/.claude/projects/<slug>/*.jsonl`, where `<slug>` is the workspace path with every character that isn't a letter or digit turned into "-".

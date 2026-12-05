@@ -1,10 +1,18 @@
 ---
 name: create-formal-verification-skill
-description: "Generate a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /create-formal-verification-skill, \"model-check this race\", \"prove this invariant\", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests."
+description: "Generate a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /skill:create-formal-verification-skill in omp (/create-formal-verification-skill in other harnesses), \"model-check this race\", \"prove this invariant\", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests."
 disable-model-invocation: true
 ---
 
 # Create a formal verification skill
+
+## Oh My Pi (omp)
+
+When running in omp, read `skill://poteto-mode/references/omp.md` first if poteto-mode is installed. This skill remains usable standalone with the live tool schemas and these rules.
+
+- Write the generated skill at `.omp/skills/verify-<area>/SKILL.md`, one directory below `.omp/skills/`, with explicit `name: verify-<area>` and a meaningful `description`. Do not nest it under a skill group, install it globally, or change user settings. Other harnesses keep their existing project-local skill conventions.
+- Keep shipped models, proofs, property files, coverage records, scripts, and fixtures inside that same skill directory. Read it with `skill://verify-<area>` and its assets with `skill://verify-<area>/<path>`; never use `..` to reach another skill or repository docs. Resolve executable helpers against the supplied skill directory, and document the real commands and code paths they verify.
+- Invoke it with `/skill:verify-<area>`. Use normal file tools to create it; no `create-skill` or Cursor-only tool is required. Run the real verifier through `bash`, using a PTY (`pty: true`) if it is interactive. If a reproduction needs a UI, use the available `eval` browser/computer APIs, not internal state injection.
 
 A test checks the cases that someone thought to write. Formal verification checks every case in a stated scope: every order of steps in a model, every input up to a bound, or every input. This skill finds the part of the repo where that matters most, verifies one property of it, and leaves a project-local skill that lets the next agent check a change against that property. Write that skill for an agent who reads it cold, mid-change, and has never seen your work. The user must be able to trust the result and act on it without learning the verification language.
 
@@ -30,9 +38,9 @@ Pick the tool that answers the question at the lowest cost: a model checker, a p
 
 ## Generate the verify skill
 
-Write a project-local skill with frontmatter that names the area and says when to use it. Without frontmatter, the skill never registers. From the skill alone, the next agent must be able to tell whether a change touches the verified code, run the check, tell a real bug from a modeling error, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only after it confirms that the verification describes the code at the new commit. Use this repo's real commands, paths, and nouns, and leave no placeholders.
+Write a project-local skill at `.omp/skills/verify-<area>/SKILL.md` in omp (the harness's existing project skill folder elsewhere), with YAML frontmatter `name: verify-<area>` and a `description` that names the area and says when to use it. Without frontmatter, the skill never registers. From the skill alone, the next agent must be able to tell whether a change touches the verified code, run the check, tell a real bug from a modeling error, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only after it confirms that the verification describes the code at the new commit. Use this repo's real commands, paths, and nouns, and leave no placeholders.
 
-If the check is a TLA+ model, tell the next agent to read every result with the pstack [`/statechart`](../statechart/SKILL.md) skill. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, `/statechart` draws a chart of how the system moves between states. Refer to `/statechart` by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
+If the check is a TLA+ model, tell the next agent to read every result with the pstack statechart skill: `/skill:statechart` for user invocation and `skill://statechart` for programmatic reading in omp; `/statechart` in other harnesses. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, statechart draws a chart of how the system moves between states. Refer to statechart by its skill name, not a relative path into another skill. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts. If statechart is not installed, report that missing presentation dependency and still report the real verifier result and counterexample in plain words; do not claim a chart was produced.
 
 ## Prove it before you hand off
 
@@ -40,4 +48,4 @@ Follow the generated skill once, as the next agent would, on a scratch change th
 
 ## Hand off
 
-Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at `/maintain-formal-verification-skill` for bringing the verification back in line after changes that did not recheck it.
+Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at `/skill:maintain-formal-verification-skill` in omp (`/maintain-formal-verification-skill` in other harnesses) for bringing the verification back in line after changes that did not recheck it.

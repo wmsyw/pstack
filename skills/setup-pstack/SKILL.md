@@ -1,15 +1,19 @@
 ---
 name: setup-pstack
-description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
+description: Configure which models pstack uses per role and at what reasoning budget. Detects available models and writes harness-native routing or model settings that override the skill defaults. Use for /setup-pstack, /skill:setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
 ---
 
 # Setup pstack
+
+## Oh My Pi: branch before generic setup
+
+If this session is **Oh My Pi (omp)**, read `skill://setup-pstack/references/omp.md` and follow that reference exclusively, then **return**. If skill URI resolution is unavailable, read `references/omp.md` relative to this skill's supplied base directory. Do not continue into the generic model-slug defaults, Cursor migrations, budget-token rewriting, or settings-file paths below. OMP uses exact catalog selectors in native agent definitions and dispatches by `agent`, not Cursor's per-call model fields.
 
 Write pstack's model settings, one model per role:
 
 - **Cursor:** `~/.cursor/rules/pstack-models.mdc`, an always-applied rule.
 - **Claude Code:** `~/.claude/rules/pstack-models.md`. Claude Code loads every file in `~/.claude/rules/` into each new session.
-- **Every other harness** (Codex, Pi, OpenCode, and others): `~/.agents/pstack-models.md`. These harnesses don't load it on their own, so pstack skills read this file when they pick a model.
+- **Every other harness** (Codex, Pi, OpenCode, and others, excluding Oh My Pi): `~/.agents/pstack-models.md`. These harnesses don't load it on their own, so pstack skills read this file when they pick a model.
 
 "The settings file" below means the file for your harness. In Claude Code, if that file is missing, read `~/.agents/pstack-models.md` instead, where older versions of this skill wrote it.
 

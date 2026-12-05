@@ -1,12 +1,21 @@
 ---
 name: maintain-formal-verification-skill
-description: "Bring a project's formal verification back in line with the code after the code changes: find the commits that touched verified code, update the model, harness, or properties to describe the code as it is now, rerun, and say whether each failure is drift in the verification or a bug in the code. Use for /maintain-formal-verification-skill, \"is the model still true to the code\", or after merges and refactors that touched verified code without rechecking it."
+description: "Bring a project's formal verification back in line with the code after the code changes: find the commits that touched verified code, update the model, harness, or properties to describe the code as it is now, rerun, and say whether each failure is drift in the verification or a bug in the code. Use for /skill:maintain-formal-verification-skill in omp (/maintain-formal-verification-skill in other harnesses), \"is the model still true to the code\", or after merges and refactors that touched verified code without rechecking it."
 disable-model-invocation: true
 ---
 
 # Maintain a formal verification skill
 
-A formal check proves a property of what it describes. When the code changes and the verification does not, the check can keep passing while it describes code that no longer exists. That pass is the dangerous case, because it looks like a proof. This skill is the upkeep loop for a verify skill that `/create-formal-verification-skill` generated, or for any project-local skill that runs a model checker, prover, or code-level verifier against named code. The project-local skill handles a change that an agent makes while it uses that skill. This skill handles the changes that skipped it: merges, edits made without the skill, and drift that builds up across many commits.
+## Oh My Pi (omp)
+
+When running in omp, read `skill://poteto-mode/references/omp.md` first if poteto-mode is installed. Standalone use follows the live tool schemas and these native rules.
+
+- Find verification skills from discovered metadata or enumerate `.omp/skills/*/SKILL.md` one level deep, then read their bodies to identify checks; names alone do not establish coverage. Include the active user agent directory's skills and configured custom directories only when their actual roots are known from metadata, configuration, or the user. Profiles and `PI_CODING_AGENT_DIR` can change the user root. Do not guess home paths, custom directories, or target files, and do not recursively search nested skill groups.
+- Maintain the discovered skill at its actual path. If creating or recreating a native project-local verification skill is necessary, write `.omp/skills/verify-<area>/SKILL.md` with explicit YAML `name: verify-<area>` and `description`; keep all shipped verification assets inside that skill directory. Do not migrate unrelated skills, install globally, or change user settings.
+- Read instructions with `skill://<name>` and assets with `skill://<name>/<path>`; no `..` traversal or links into another skill's directory. Resolve executable helpers against the supplied skill directory. User calls are `/skill:maintain-formal-verification-skill`, `/skill:create-formal-verification-skill`, and `/skill:<verify-name>`.
+- Run the actual verifier through `bash`, with an isolated PTY (`pty: true`) if interactive. Use the available `eval` browser/computer APIs only when a real UI reproduction is needed. No `create-skill` or Cursor-only tools are required. These harness choices do not alter the verified properties, bounds, sync-commit rules, or bug-versus-drift outcomes below.
+
+A formal check proves a property of what it describes. When the code changes and the verification does not, the check can keep passing while it describes code that no longer exists. That pass is the dangerous case, because it looks like a proof. This skill is the upkeep loop for a verify skill that `/skill:create-formal-verification-skill` in omp (`/create-formal-verification-skill` in other harnesses) generated, or for any project-local skill that runs a model checker, prover, or code-level verifier against named code. The project-local skill handles a change that an agent makes while it uses that skill. This skill handles the changes that skipped it: merges, edits made without the skill, and drift that builds up across many commits.
 
 ## Outcomes
 
@@ -25,7 +34,7 @@ Edit only the verification: models, harnesses, property files, and the verify sk
 
 ## Pass
 
-1. **Find the checks.** A verify skill has no fixed name, so find it by what it does: a project skill that runs a model checker, a prover, or another verifier against named code. Read each one you find, or the one the user named. For each check, collect the property, the code it covers, the bounds and assumptions, the command that runs it, and the commit where it was last confirmed to describe the code. If no verify skill exists, stop and point at `/create-formal-verification-skill`. If the skill does not record a sync commit, use the last commit that changed the verification files, and say that you did.
+1. **Find the checks.** A verify skill has no fixed name, so find it by what it does: a discovered skill that runs a model checker, a prover, or another verifier against named code. In omp follow the native discovery rules above, starting with `.omp/skills/*/SKILL.md` or the actual discovered path, rather than inventing a target filename. Read each one you find, or the one the user named. For each check, collect the property, the code it covers, the bounds and assumptions, the command that runs it, and the commit where it was last confirmed to describe the code. If no verify skill exists, stop and point at `/skill:create-formal-verification-skill` in omp (`/create-formal-verification-skill` elsewhere). If the skill does not record a sync commit, use the last commit that changed the verification files, and say that you did.
 
 2. **Run it as it is.** Run each check once before you change anything, and record the result. A pass here does not tell you that the code is correct. It tells you that the old description still holds. A failure here can be drift or a bug. Do not decide which until step 5.
 

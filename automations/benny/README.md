@@ -4,6 +4,14 @@ benny gives you two cursor automations for slack issue reports. one triages each
 
 the files in this directory are dormant setup and automation sources. they do not appear as slash skills.
 
+## omp boundary
+
+this pack uses Cursor Automations, which this OMP adaptation does not support. installing pstack as an OMP plugin does not activate benny, schedule its jobs, or configure webhooks or Slack. the files here remain dormant setup and automation sources; do not move their skills into the OMP runtime skill catalog.
+
+do not invoke Cursor automation endpoints or `update_state` from OMP, and do not claim that webhooks or Slack are configured. the Cursor setup below remains for Cursor.
+
+running benny-style automation with OMP requires a separately selected external scheduler and integrations, plus explicit permission for their triggers, repository access, webhooks, and Slack actions. selecting, configuring, and authorizing those services is outside this adaptation; plugin installation supplies none of them.
+
 ## set it up
 
 1. point cursor at [`FOR_AGENTS.md`](./FOR_AGENTS.md) and name the target repository.

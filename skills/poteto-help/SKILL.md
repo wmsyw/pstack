@@ -6,11 +6,23 @@ disable-model-invocation: true
 
 # Poteto help
 
+## Harness first
+
+In OMP, read `skill://poteto-mode/references/omp.md` before the rest of this map. It governs every routed skill and playbook, including model selection, task dispatch, history, and project skill paths. Read other skills with `skill://<name>` and bundled assets with `skill://<name>/<path>`; do not depend on `../../docs` being copied by a standalone skill installer. If a guide page is not installed, read its public mirror copy at `https://github.com/backnotprop/pstack/blob/main/<path>` instead.
+
+OMP user prompts use `/skill:<name>`: `/skill:setup-pstack`, `/skill:poteto-mode`, and `/skill:poteto-help`. Translate every suggested pstack command below to that native form; neither Cursor's unprefixed commands nor Claude Code's `pstack:` prefix apply. Custom Modes, their Option+Enter/Alt+Enter UI, and Cursor's `/loop` are not OMP features.
+
+Check `<active-agent-dir>/pstack-models.md` and `<active-agent-dir>/agents/` for OMP model setup. The active agent directory defaults to `~/.omp/agent`, changes for named profiles (normally `~/.omp/profiles/<name>/agent`), and can be relocated by `PI_CODING_AGENT_DIR`. A missing `~/.agents/pstack-models.md` is not evidence that OMP setup is missing. Native project skills live in `.omp/skills/<name>/SKILL.md`; user skills live in `<active-agent-dir>/skills/`.
+
+OMP setup records plain role labels and generates native agents: `pstack-code` for feature/refactoring, `pstack-bug-fix`, `pstack-perf`, `pstack-hillclimb`, `pstack-judgment` for judgment/prose, `pstack-swarm`, plus panel lists `pstack-arena-1..N`, `pstack-cross-judge-1..N`, and `pstack-interrogate-1..N`. Exact selectors come from `omp models ls --json`, not Cursor slugs. `auto` and `inherit-parent` produce agents with no `model` field. Setup does not overwrite `config.yml` or change `task.perCallModel`; native files are rediscovered on the next dispatch, subject to operator policy.
+
+Without OMP setup, omit `agent` for general workers and explain that they inherit configured routing, not a guaranteed Cursor default. Report actual routing and any absent vendor diversity in panels. For setup or cost questions, offer `/skill:setup-pstack` once, but do not claim every role runs on the defaults below. Use the [OMP installation reference](https://github.com/backnotprop/pstack/blob/main/docs/harness/omp.md) for native package details.
+
 Answer the user's question about pstack, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a pstack run spends real tokens, so let them send the prompt.
 
-A message that asks for work, such as "use pstack to fix this bug", is not a help question. Read [`poteto-mode`](../poteto-mode/SKILL.md), do the work under it, and mention once that a Custom Mode keeps it on.
+A message that asks for work, such as "use pstack to fix this bug", is not a help question. Read [`poteto-mode`](../poteto-mode/SKILL.md) (OMP: `skill://poteto-mode`) and do the work under it. In Cursor, mention once that a Custom Mode keeps it on; in OMP, use the adapter instead of Custom Mode advice.
 
-This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, which the user may not be able to open, so give the user the file's public copy: `https://github.com/cursor/plugins/blob/main/pstack/` followed by its path.
+This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map, subject to the harness adapter. The links here point into the installed plugin, which the user may not be able to open, so give the user the file's public copy: `https://github.com/cursor/plugins/blob/main/pstack/` followed by its path for upstream Cursor content, or `https://github.com/backnotprop/pstack/blob/main/` for this mirror's OMP content.
 
 ## Find out what they need
 
@@ -24,40 +36,40 @@ Infer the need from the message and the conversation. A named situation, such as
 
 Check the state that changes the answer, and mention it only when it does:
 
-- No pstack settings file (`~/.cursor/rules/pstack-models.mdc` in Cursor, `~/.claude/rules/pstack-models.md` in Claude Code, `~/.agents/pstack-models.md` in other harnesses) means `/setup-pstack` hasn't run for this user, so every role uses its default model.
+- In Cursor, no `~/.cursor/rules/pstack-models.mdc`, or in Claude Code, no `~/.claude/rules/pstack-models.md`, means setup hasn't recorded choices there and roles use that harness's defaults. Other harnesses use `~/.agents/pstack-models.md` except OMP: check the active native file and apply the setup-free routing described above.
 - No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `/create-verification-skill` when the question is about proving a change works.
 - No formal verification skill in the project means no property is checked past what tests reach. Mention `/create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `/maintain-formal-verification-skill` if the question touches that code.
 
-When the model rule is missing and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is also unclear, ask both questions together. Offer two choices:
+When the model settings file is missing and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is also unclear, ask both questions together. Offer two choices:
 
-- Now: give them `/setup-pstack` to type, and answer their question too.
-- Later: answer their question, and add one line saying every role keeps its default model until they run `/setup-pstack`.
+- Now: give them `/setup-pstack` (OMP: `/skill:setup-pstack`) to type, and answer their question too.
+- Later: answer their question, and add one line saying roles keep their harness defaults, or in OMP inherit configured routing with no guaranteed vendor diversity, until they run setup.
 
 ## Get set up
 
-1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar. Outside Cursor, run `npx skills add backnotprop/pstack` and pick the skills.
-2. Run [`/setup-pstack`](../setup-pstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
-3. Start a real task with `/poteto-mode`, a goal, and a check that can pass or fail.
+1. In OMP, clone `https://github.com/backnotprop/pstack.git` and run `omp plugin link /absolute/path/to/pstack` with the clone's absolute path, or install a managed copy with `omp plugin install github:backnotprop/pstack`. No `sudo` or user config overwrite is needed; linking records native plugin state and requires keeping the clone in place. In Cursor, install with `/add-plugin pstack` in chat, or from Customize in the sidebar. In other harnesses, run `npx skills add backnotprop/pstack` and pick the skills.
+2. Run [`/setup-pstack`](../setup-pstack/SKILL.md) (OMP: `/skill:setup-pstack`). It asks for a reasoning budget and maps models to roles. Cursor and Claude Code write a rule for new chats; OMP writes plain role labels and native agents in the active agent directory, discovered on the next dispatch. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one. OMP writes project skills under `.omp/skills/`.
+3. Start a real task with `/poteto-mode` (OMP: `/skill:poteto-mode`), a goal, and a check that can pass or fail.
 
-Installing changes nothing until the user invokes a skill. Only `/setup-pstack` loads from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+Skills do not start work merely because the package is installed. OMP honors `disable-model-invocation: true`: marked skills stay available through `/skill:<name>` and `skill://<name>` without appearing in the model's automatic skill catalog. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details; in a standalone OMP skill installation, use their public mirror copies if those files are absent. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
-If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `/setup-pstack` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/poteto-mode` for work that needs rigor.
+If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `/setup-pstack` (OMP: `/skill:setup-pstack`) and pick a smaller supported budget or cheaper available models. A role set to `auto` or `inherit-parent` uses inherited routing; in OMP it omits the generated agent's `model` field, preserving operator routing rather than guaranteeing the parent's exact model. A shorter panel list runs fewer subagents, one for each entry. Save `/poteto-mode` (OMP: `/skill:poteto-mode`) for work that needs rigor.
 
 pstack is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. There, each command takes a `pstack:` prefix, such as `/pstack:poteto-mode`. The [Claude Code adapter](../../docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
 
-This mirror's skills also work in other harnesses (Claude Code, Codex, Pi, OpenCode, and others) through `npx skills add backnotprop/pstack`. The Harness section of [`poteto-mode`](../poteto-mode/SKILL.md) maps Cursor's subagent, question, transcript, and settings paths to the harness's own. Custom Modes and `/loop` are Cursor features.
+This mirror's skills also work in other harnesses (Claude Code, Codex, Pi, OpenCode, and others) through `npx skills add backnotprop/pstack`. OMP has the native plugin install above and the bundled `skill://poteto-mode/references/omp.md` adapter; install the full native package so routed skills can read it. The Harness section of [`poteto-mode`](../poteto-mode/SKILL.md) maps the other harnesses' subagent, question, transcript, and settings paths. Custom Modes and `/loop` are Cursor features.
 
 ## Start a task with `/poteto-mode`
 
 `/poteto-mode` matches the task to a playbook, copies the playbook's steps into the todo list, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](../../docs/guide/02-poteto-mode.md) has examples.
 
-Whether `/poteto-mode` stays on depends on how the user starts it:
+In Cursor, whether `/poteto-mode` stays on depends on how the user starts it:
 
 - Enter on `/poteto-mode` attaches the skill to one message. It fades as the chat moves on.
 - Option+Enter on Mac or Alt+Enter on Windows, or Use as Mode from the skill entry, makes it a Custom Mode. It stays in context every turn until the user exits the mode, and it stays out of casual turns.
-- Cursor's docs list Custom Modes in the Agents Window and the CLI. Elsewhere, start each new task with `/poteto-mode`.
+- Cursor's docs list Custom Modes in the Agents Window and the CLI. In OMP, invoke `/skill:poteto-mode` for each new task and use normal follow-ups within that task; do not recommend Cursor's UI or keybindings.
 
-Link [Cursor's skills docs](https://cursor.com/docs/skills) when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `/poteto-mode` already uses `poteto-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it with `subagent_type: "poteto-agent"`.
+Link [Cursor's skills docs](https://cursor.com/docs/skills) for Cursor questions and the [OMP adapter](https://github.com/backnotprop/pstack/blob/main/docs/harness/omp.md) for OMP questions. Mid-chat, "new task" makes the mode match a fresh playbook. In Cursor, `/poteto-mode` uses `poteto-agent` for its playbook subagents, and a user-created subagent can use `subagent_type: "poteto-agent"`. OMP instead selects the generated role agent with native `task` items, or omits `agent` for a setup-free general worker. Never recommend Cursor's `subagent_type`, `model`, or `run_in_background` task fields in OMP.
 
 ## Pick a skill
 
@@ -78,7 +90,7 @@ The default answer is `/poteto-mode`, which runs most of the others when its ste
 | Know what a small diff could break outside itself | [`/blast-radius`](../blast-radius/SKILL.md) |
 | Settle types and module shape before code that crosses a function boundary | [`/architect`](../architect/SKILL.md) |
 | Get several attempts at one brief, merged into the best one | [`/arena`](../arena/SKILL.md) |
-| Run parallel checks over slices, or race workers, as cloud agents | [`/swarm`](../swarm/SKILL.md) |
+| Run parallel checks over slices, or race workers, using the harness's supported isolation | [`/swarm`](../swarm/SKILL.md) |
 | Have different models review a diff and try to break it | [`/interrogate`](../interrogate/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
@@ -140,13 +152,13 @@ Principles are one-rule skills that `/poteto-mode` reads and cites in its replie
 
 | Symptom | Fix |
 |---|---|
-| The mode stopped applying after a few turns | It was started with Enter. Start it as a Custom Mode, or start each task with `/poteto-mode`. |
+| The mode stopped applying after a few turns | In Cursor, start it as a Custom Mode, or start each task with `/poteto-mode`. In OMP, invoke `/skill:poteto-mode` for each new task; Custom Mode UI does not apply. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
-| A new model choice had no effect | The rule from `/setup-pstack` applies to new chats. Start one. |
+| A new model choice had no effect | Cursor and Claude Code rules apply to new chats. In OMP, check the active native role-label file and generated agent, then operator overrides; agents are rediscovered on the next dispatch. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
-| A skill didn't load on its own | Only `/setup-pstack` loads from the user's words. The others load when the user types them or when `/poteto-mode` runs them, and it doesn't run every skill. |
-| Parallel agents overwrote each other | Give each agent its own worktree, or run them as cloud agents, which each get their own machine. |
-| An overnight run moved but finished nothing | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
+| A skill didn't load on its own | Marked skills require explicit invocation or a routed skill read. In OMP, use `/skill:<name>` or `skill://<name>` and check native discovery; do not change approval or invocation policy to force loading. |
+| Parallel agents overwrote each other | Give each writer a disjoint slice or its own worktree. Cursor cloud agents can provide separate machines; OMP's native tasks do not imply that isolation. |
+| An overnight run moved but finished nothing | In Cursor, `/loop` needs a check that can pass or fail, not a duration. OMP uses the adapted Autonomous run playbook, not Cursor's `/loop`. See [guide page 7](../../docs/guide/07-overnight.md), applying the harness adapter. |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 
 For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. [Guide page 10](../../docs/guide/10-recipes-and-pitfalls.md) has more pitfalls and the recipes worth copying.

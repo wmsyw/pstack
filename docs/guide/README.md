@@ -2,6 +2,8 @@
 
 pstack works best when you stop micromanaging the agent. You describe what you want and how you'll know it's done. `/poteto-mode` picks the playbook, runs the other skills as the steps need them, and shows you the evidence. This guide teaches that habit with realistic prompts.
 
+**OMP convention.** In Oh My Pi (OMP), type `/skill:<name>` wherever this guide shows a pstack `/name` command, and read skills through `skill://<name>`. Project skills live at `.omp/skills/<name>/SKILL.md`. Cursor's `/loop`, Projects, cloud automations, and Custom Mode are not OMP features; use only the native mappings and available tools in [pstack in OMP](../harness/omp.md), while keeping the session's action-approval boundaries.
+
 Here's what you'll learn:
 
 1. [Set up pstack](./01-setup.md). Install the plugin and pick your models.

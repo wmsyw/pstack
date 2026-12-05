@@ -1,12 +1,21 @@
 ---
 name: create-verification-skill
-description: "Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /create-verification-skill, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
+description: "Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /skill:create-verification-skill in omp (/create-verification-skill in other harnesses), \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
 disable-model-invocation: true
 ---
 
 # Create a verification skill
 
-Every serious project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, and capture evidence. This skill generates that as a project-local skill (`<skills>/verify-<app>/`) tailored to the repo. `<skills>` is your harness's project skill folder: `.cursor/skills/` in Cursor, `.claude/skills/` in Claude Code, `.pi/skills/` in Pi, `.agents/skills/` in Codex, OpenCode, and others. If the repo already keeps skills in one of these, use that one. You write the generator's output for the next agent, not for a human: it will be read cold, mid-task, by an agent that has never seen the app.
+## Oh My Pi (omp)
+
+When running in omp, read `skill://poteto-mode/references/omp.md` first if poteto-mode is installed. This skill also works standalone: use the live tool schemas, create files with the normal file tools (there is no required `create-skill` tool), and follow these native rules.
+
+- Generate at `.omp/skills/verify-<app>/SKILL.md`, exactly one directory below `.omp/skills/`; nested skill groups are not discovered. Include explicit YAML `name: verify-<app>` and `description`. Do not install into the user's agent directory or change global settings.
+- Keep the generated feature map, scripts, models, fixtures, and other shipped assets within `.omp/skills/verify-<app>/`. Read instructions with `skill://verify-<app>` and assets with `skill://verify-<app>/<path>`; no `..` traversal or references to files in another skill's directory. Resolve executable helpers against the supplied skill directory and document their invocation.
+- Use `/skill:verify-<app>` to invoke the generated skill. Other harnesses keep their existing invocation and directory conventions below.
+- For real UI proof, use the available `eval` browser API for web surfaces and `eval` `computer` API for native desktop surfaces, respecting the user's attached tabs, sessions, and approvals. For CLI/TUI proof, use an isolated PTY through `bash` (`pty: true`) or an existing repo PTY harness. Do not assume Cursor-only browser or terminal tools exist. Missing interaction tools mean a precise blocker, not fabricated evidence or internal state setters.
+
+Every serious project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, and capture evidence. This skill generates that as a project-local skill (`<skills>/verify-<app>/`) tailored to the repo. `<skills>` is `.omp/skills/` in omp; in other harnesses it is their project skill folder: `.cursor/skills/` in Cursor, `.claude/skills/` in Claude Code, `.pi/skills/` in Pi, `.agents/skills/` in Codex, OpenCode, and others. Outside omp, if the repo already keeps skills in one of these, use that one. You write the generator's output for the next agent, not for a human: it will be read cold, mid-task, by an agent that has never seen the app.
 
 ## 1. Interview the repo, not the user
 
@@ -33,7 +42,7 @@ Write `<skills>/verify-<app>/SKILL.md` with YAML frontmatter (`name: verify-<app
 
 ## 3. Seed the feature map
 
-Create `<skills>/verify-<app>/features/README.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [`references/feature-map-example/`](references/feature-map-example/), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. If the seed data lacks a precondition that a journey needs, the journey reports a failure and the reason goes in that feature's `Gotchas`. Never weaken the journey to make it pass. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
+Create `<skills>/verify-<app>/features/README.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [`references/feature-map-example/`](references/feature-map-example/) (in omp, read `skill://create-verification-skill/references/feature-map-example/`), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. If the seed data lacks a precondition that a journey needs, the journey reports a failure and the reason goes in that feature's `Gotchas`. Never weaken the journey to make it pass. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
 
 ## 4. Prove the generated skill before handing it over
 
@@ -41,4 +50,4 @@ Run its own instructions end to end once: launch, doctor, drive ONE mapped featu
 
 ## 5. Offer the maintenance loop
 
-Point the user at `/maintain-verification-skill` for keeping the map honest as the app changes. Suggest a cadence only if they ask.
+Point the user at `/skill:maintain-verification-skill` in omp (`/maintain-verification-skill` in other harnesses) for keeping the map honest as the app changes. Suggest a cadence only if they ask.
